@@ -1,11 +1,13 @@
 require "json"
 
-
 file_path = "./tasks.json"
-unless File.exist?(file_path)
-  File.write(file_path, JSON.pretty_generate([]))
+begin
+  unless File.exist?(file_path)
+    File.write(file_path, JSON.pretty_generate([]))
+  end
+rescue => e
+  puts "An unexpected error occurred: #{e.class} - #{e.message}"
 end
-
 
 def load_tasks(file_path)
   JSON.parse(File.read(file_path))
@@ -17,11 +19,13 @@ end
 
 def list_tasks(tasks)
   puts "Your To-Do List:"
+  if !tasks || tasks.empty?
+    "There is no tasks yet!"
+  end
   tasks.each_with_index do |task, index|
     puts "#{(index + 1)}. #{task["done"] == true ? "[x]" : "[ ]"} #{task['title']}"
   end
 end
-
 
 loop do
   puts
@@ -62,9 +66,12 @@ loop do
     index = gets.chomp.to_i - 1
     tasks.delete_at(index)
     save_tasks(file_path, tasks)
+    puts "Task deleted!"
 
   when "5"
     break
 
+  else
+    puts "Invalid choice, try again."
   end
 end
